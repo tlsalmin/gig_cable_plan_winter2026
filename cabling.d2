@@ -1,0 +1,204 @@
+direction: right
+
+classes: {
+  cable: {
+    label.near: top-center
+    style: {
+      stroke-width: 2
+    }
+  }
+  optional_cable: {
+    label.near: top-center
+    style: {
+      stroke-dash: 6
+      stroke-width: 2
+    }
+  }
+}
+
+Band: {
+  Erkko: {
+    Mic_Erkko: "Erkko Vocal Mic"
+    Mon_Erkko: "Erkko Active Monitor\n(XLR In + XLR Thru)"
+  }
+  Mika: {
+    Mic_Mika: "Mika Vocal Mic"
+    Keys: "Keyboard (Stereo Out)"
+    Mon_Mika: "Mika Active Monitor\n(XLR In)"
+  }
+  Tomi: {
+    Mic_Tomi: "Tomi Vocal Mic"
+  }
+  Arto: {
+    DrumKit: "Drum Mics/Pickups"
+    DrumMixer: "Arto Drum Mixer\n(TRS Main Out L/R)"
+    PowerAmp: "2ch Power Amp\n(XLR In)"
+    WedgeL: "Passive Wedge L"
+    WedgeR: "Passive Wedge R"
+  }
+  Gerard: {
+  }
+
+  Optional: {
+    Guitar_Gerard: "Gerard Guitar Amp"
+    Mic_Gerard: "Gerard Guitar Mic (Optional)"
+    Mic_Gerard_Vox: "Gerard Vocal Mic (Optional)"
+    BassDI: "Bass DI Out (Optional)\n(XLR In/Thru or XLR Out)"
+    MikaGuitar: "Mika Guitar Amp"
+    Mic_Mika_Gtr: "Mika Guitar Mic (Optional)"
+    Mic_Arto_Vox: "Arto Vocal Mic (Optional)"
+  }
+}
+
+Alesis: {
+  Mixer: "Alesis MultiMix 16"
+
+  Channels: {
+    CH1: "CH1 Erkko Vocal (XLR)"
+    CH2: "CH2 Mika Vocal (XLR)"
+    CH3: "CH3 Tomi Vocal (XLR)"
+    CH4: "CH4 Bass DI (Optional) (XLR)"
+    CH5: "CH5 Gerard Vocal (Optional) (XLR)"
+    CH6: "CH6 Arto Vocal (Optional) (XLR)"
+    CH7: "CH7 Gerard Guitar Mic (Optional) (XLR)"
+    CH8: "CH8 Mika Guitar Mic (Optional) (XLR)"
+
+    ST13_14: "CH13/14 Stereo\nArto Drums L/R"
+    ST15_16: "CH15/16 Stereo\nMika Keys L/R"
+  }
+
+  Outputs: {
+    AuxA: "Aux Send A (TRS)\nMika Mon"
+    Alt34: "Alt 3/4 Out L/R (TRS)\nArto Wedges"
+    Main: "Main Out L/R (TRS)\nTo Active PA"
+  }
+
+  Notes: "Routing notes:\n- Aux A = Mika monitor mix\n- Alt 3/4 = Arto monitor mix\n  (route everything-but-drums via Mute/Alt)\n- Keep Alt 3/4 out of mains unless needed"
+}
+
+PA: {
+  SubL: "Active Sub L\n(XLR In)"
+  SubR: "Active Sub R\n(XLR In)"
+  TopL: "Top L\n(XLR from sub HPF out)"
+  TopR: "Top R\n(XLR from sub HPF out)"
+}
+
+# Erkko: mic -> monitor -> mixer CH1
+Band.Erkko.Mic_Erkko -> Band.Erkko.Mon_Erkko: {
+  class: cable
+  label: "XLR(F)->XLR(M)\nMic cable"
+}
+Band.Erkko.Mon_Erkko -> Alesis.Channels.CH1: {
+  class: cable
+  label: "XLR(M) Thru -> XLR(F)\nMic-level pass"
+}
+
+# Mika: vocal mic -> mixer CH2
+Band.Mika.Mic_Mika -> Alesis.Channels.CH2: {
+  class: cable
+  label: "XLR(F)->XLR(M)\nMic cable"
+}
+
+# Tomi: vocal mic -> mixer CH3
+Band.Tomi.Mic_Tomi -> Alesis.Channels.CH3: {
+  class: cable
+  label: "XLR(F)->XLR(M)\nMic cable"
+}
+
+# Mika keys -> mixer stereo 15/16
+Band.Mika.Keys -> Alesis.Channels.ST15_16: {
+  class: cable
+  label: "2x 1/4\" TS/TRS\nL/R"
+}
+
+# Drums -> drum mixer (internal)
+Band.Arto.DrumKit -> Band.Arto.DrumMixer: {
+  class: cable
+  label: "Internal"
+}
+
+# Drum mixer main outs -> mixer stereo 13/14
+Band.Arto.DrumMixer -> Alesis.Channels.ST13_14: {
+  class: cable
+  label: "2x TRS out -> 2x TRS in\nNeeds: 2x TRS->TRS"
+}
+
+# Aux A -> Mika monitor
+Alesis.Outputs.AuxA -> Band.Mika.Mon_Mika: {
+  class: cable
+  label: "TRS -> XLR(M)\nAux Send A"
+}
+
+# Alt 3/4 -> Arto power amp inputs
+Alesis.Outputs.Alt34 -> Band.Arto.PowerAmp: {
+  class: cable
+  label: "2x TRS -> 2x XLR(M)\nAlt 3/4 L/R"
+}
+
+# Power amp -> wedges
+Band.Arto.PowerAmp -> Band.Arto.WedgeL: {
+  class: cable
+  label: "Speaker cable"
+}
+Band.Arto.PowerAmp -> Band.Arto.WedgeR: {
+  class: cable
+  label: "Speaker cable"
+}
+
+# Main outs -> subs; subs HPF outs -> tops
+Alesis.Outputs.Main -> PA.SubL: {
+  class: cable
+  label: "TRS -> XLR(M)\nMain Out L"
+}
+Alesis.Outputs.Main -> PA.SubR: {
+  class: cable
+  label: "TRS -> XLR(M)\nMain Out R"
+}
+PA.SubL -> PA.TopL: {
+  class: cable
+  label: "XLR\nHPF out"
+}
+PA.SubR -> PA.TopR: {
+  class: cable
+  label: "XLR\nHPF out"
+}
+
+# Optional inputs (all XLR(F)->XLR(M) mic cables)
+
+# Optional: bass DI to mixer
+Band.Optional.BassDI -> Alesis.Channels.CH4: {
+  class: optional_cable
+  label: "XLR(F)->XLR(M)\n(Optional)"
+}
+
+# Optional: Gerard vocal mic
+Band.Optional.Mic_Gerard_Vox -> Alesis.Channels.CH5: {
+  class: optional_cable
+  label: "XLR(F)->XLR(M)\n(Optional)"
+}
+
+# Optional: Arto vocal mic
+Band.Optional.Mic_Arto_Vox -> Alesis.Channels.CH6: {
+  class: optional_cable
+  label: "XLR(F)->XLR(M)\n(Optional)"
+}
+
+# Optional: Gerard guitar mic
+Band.Optional.Guitar_Gerard -> Band.Optional.Mic_Gerard: {
+  class: optional_cable
+  label: "Mic placement\n(Optional)"
+}
+Band.Optional.Mic_Gerard -> Alesis.Channels.CH7: {
+  class: optional_cable
+  label: "XLR(F)->XLR(M)\n(Optional)"
+}
+
+# Optional: Mika guitar mic
+Band.Optional.MikaGuitar -> Band.Optional.Mic_Mika_Gtr: {
+  class: optional_cable
+  label: "Mic placement\n(Optional)"
+}
+Band.Optional.Mic_Mika_Gtr -> Alesis.Channels.CH8: {
+  class: optional_cable
+  label: "XLR(F)->XLR(M)\n(Optional)"
+}
